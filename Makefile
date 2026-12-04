@@ -5,12 +5,12 @@ DAY ?= 01
 DIR = day$(DAY)
 
 $(DIR)/main: $(DIR)/main.cpp
-	$(CXX) $(CXXFLAGS) $< -o $@
+	@$(CXX) $(CXXFLAGS) $< -o $@
 
 run: $(DIR)/main
-	./$(DIR)/main < $(DIR)/input.txt
+	@time ./$(DIR)/main < $(DIR)/input.txt
 
 test: $(DIR)/main
-	./$(DIR)/main < $(DIR)/sample.txt
+	@time ./$(DIR)/main < $(DIR)/sample.txt
 
 .PHONY: run test

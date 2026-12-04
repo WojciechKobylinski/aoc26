@@ -21,6 +21,6 @@ int main() {
     while (getline(cin, line))
         input.push_back(line);
 
-    cout << part1(input) << endl;
-    cout << part2(input) << endl;
+    cout << part1(input) << '\n';
+    cout << part2(input) << '\n';
 }

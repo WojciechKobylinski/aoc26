@@ -1,5 +1,5 @@
-# Skompilowane programy
 /day*/main
 *.o
 *.exe
 *.out
+.idea/
