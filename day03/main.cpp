@@ -23,32 +23,37 @@ struct Point {
     }
 };
 
+/** learning bitset:
+ll part1(const Input& input) {
+    int H = ssize(input);
+    int W = ssize(input[0]);
+
+    vector<bitset<144>> rows(H);
+
+    for (int r = 0; r < H; ++r) {
+        for (int c = 0; c < W; ++c) {
+            rows[r][c] = input[r][c] == '#';
+        }
+    }
+
+    ll sum = 0;
+
+    for (int d = 1; d < min(H, W); ++d) {
+        for (int r = 0; r < H-d; ++r) {
+            auto przeciecie = rows[r] & rows[r+d];
+            sum += (przeciecie & (przeciecie >> d)).count();
+        }
+    }
+
+    return sum;
+}
+*/
+
 bool isTree(const Input& input, Point p) {
     return (p.c >= 0 && p.r >= 0 &&
         p.r < ssize(input) &&
         p.c < ssize(input[p.r])) &&
 input[p.r][p.c] == '#';
-}
-
-ll part1(const Input& input) {
-    set <pair<int, int>> trees;
-    ll sum = 0;
-    for (auto i = 0; i < ssize(input); i++) {
-        set <int> xs;
-        for (auto j = 0; j < ssize(input); j++) {
-            if (input[i][j] == '#') {
-                for (int j2 : xs) {
-                    int diff = j - j2;
-                    if (trees.contains({i-diff, j}) && trees.contains({i-diff, j2})) {
-                        sum++;
-                    }
-                }
-                xs.insert(j);
-                trees.insert({i, j});
-            }
-        }
-    }
-    return sum;
 }
 
 ll part2(const Input& input) {
