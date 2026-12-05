@@ -7,12 +7,35 @@ using namespace std;
 using ll = long long;
 using Input = vector<string>;
 
+struct Point {
+    int r, c;
+
+    Point operator+(const Point& p) const {
+        return {r+p.r, c+p.c};
+    }
+
+    Point operator-(const Point& p) const {
+        return {r-p.r, c-p.c};
+    }
+
+    Point rotate90() const {
+        return {-c, r};
+    }
+};
+
+bool isTree(const Input& input, Point p) {
+    return (p.c >= 0 && p.r >= 0 &&
+        p.r < ssize(input) &&
+        p.c < ssize(input[p.r])) &&
+input[p.r][p.c] == '#';
+}
+
 ll part1(const Input& input) {
     set <pair<int, int>> trees;
     ll sum = 0;
-    for (auto i = 0; i < input.size(); i++) {
+    for (auto i = 0; i < ssize(input); i++) {
         set <int> xs;
-        for (auto j = 0; j < input[i].size(); j++) {
+        for (auto j = 0; j < ssize(input); j++) {
             if (input[i][j] == '#') {
                 for (int j2 : xs) {
                     int diff = j - j2;
@@ -29,22 +52,24 @@ ll part1(const Input& input) {
 }
 
 ll part2(const Input& input) {
-    set <pair<int, int>> trees;
+    vector<Point> trees;
     ll sum = 0;
-    for (auto i = 0; i < input.size(); i++) {
-        for (auto j = 0; j < input[i].size(); j++) {
-            if (input[i][j] == '#') {
-                for (auto [i2, j2]: trees) {
-                    int di = i - i2;
-                    int dj = j - j2;
-                    if (dj > 0) { // also di >= 0, initial pair only in top left quadrant
-                        if (trees.contains({i-di-dj, j-dj+di}) && trees.contains({i-dj, j+di})) {
-                            sum++;
-                        }
-                    }
+    for (auto i = 0; i < ssize(input); ++i) {
+        for (auto j = 0; j < ssize(input[i]); ++j) {
+            if (input[i][j] != '#') continue;
+
+            Point t = {i, j};
+
+            for (const auto& prev: trees) {
+                if (prev.c >= t.c) continue;
+                Point diff = t - prev;
+                Point rot = diff.rotate90();
+
+                if (isTree(input, prev + rot) && isTree(input, t + rot)) {
+                    ++sum;
                 }
-                trees.insert({i, j});
             }
+            trees.push_back(t);
         }
     }
     return sum;
