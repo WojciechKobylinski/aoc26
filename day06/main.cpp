@@ -3,7 +3,7 @@
 #include <vector>
 #include <unordered_map>
 #include <sstream>
-#include <set>
+#include <unordered_set>
 using namespace std;
 
 using ll = long long;
@@ -20,34 +20,81 @@ vector<string> split(const string& s, char delim) {
 }
 
 ll part1(const Graph& g) {
-    set<int> surrounded;
-    set<int> toerase;
+    unordered_set<int> surrounded;
+    vector<int> frontier;
 
     for (auto& [k, v] : g) {
         if (v.size() == 4) {
             surrounded.insert(k);
         } else {
-            toerase.insert(k);
+            frontier.push_back(k);
         }
     }
 
     while (surrounded.size() > 1) {
-        set<int> tmp;
-        for (int x : toerase) {
+        vector<int> tmp;
+        for (int x : frontier) {
             for (int y : g.at(x)) {
-                if (surrounded.find(y) != surrounded.end()) {
-                    tmp.insert(y);
-                    surrounded.erase(y);
+                if (surrounded.erase(y)) {
+                    tmp.push_back(y);
                 }
             }
         }
-        toerase = tmp;
+        frontier = move(tmp);
     }
 
     return *surrounded.begin();
 }
 
-ll part2(const Graph& g) {
+ll part2(const Graph& g, int which) {
+    int NSq = g.size();
+    int N = sqrt(NSq);
+    unordered_map<int, pair<int,int>> positions;
+    vector<int> frontier;
+
+    for (auto& [k, v] : g) {
+        if (v.size() == 2) {
+            frontier.push_back(k);
+            positions[k] = {0, 0};
+            break;
+        }
+    }
+
+    // first row is different
+    for (int i=1; i<N; i++) {
+        int prev = frontier.back();
+        for (auto neigh : g.at(prev)) {
+            if (positions.contains(neigh)) continue;
+            if (g.at(neigh).size() <= 3) {
+                frontier.push_back(neigh);
+                positions[neigh] = {0, i};
+                break;
+            }
+        }
+    }
+
+    // all other rows are the same
+    for (int i=1; i<N; i++) {
+        for (int j=0; j<N; j++) {
+            int prev = frontier[j];
+            for (auto neigh : g.at(prev)) {
+                if (positions.count(neigh)) continue;
+                positions[neigh] = {i, j};
+                frontier[j] = neigh;
+                break;
+            }
+        }
+    }
+
+    // now that we have all the positions...
+    for (auto [k,v] : positions) {
+        if (k == 1 || k == 2 || k == 3 || k == which) {
+            cout << k << ' ' << v.first << "/" << v.second << endl;
+        }
+    }
+
+    // TODO dodac dopasowanie, wyszlo przypadkiem dobrze bez rotacji
+
     return 0;
 }
 
