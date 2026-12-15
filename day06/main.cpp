@@ -40,22 +40,45 @@ ll part1(const Graph& g) {
                 }
             }
         }
-        frontier = move(tmp);
+        frontier = std::move(tmp);
     }
 
     return *surrounded.begin();
 }
 
-ll part2(const Graph& g, int which) {
+struct P {
+    int x,y;
+    P operator+(P p) const {
+        return {x+p.x,y+p.y};
+    }
+    P operator-(P p) const {
+        return {x-p.x,y-p.y};
+    }
+    bool operator==(const P& p) const {
+        return x == p.x && y == p.y;
+    }
+ };
+
+P rot90(P p) {
+    return P{-p.y, p.x};
+}
+
+P rotated(bool symmetric, P p, int times) {
+    P result = symmetric ? P{-p.x, p.y} : p;
+    for (int i = 0; i < times; i++) { result = rot90(result); }
+    return result;
+}
+
+P part2(const Graph& g, unordered_map<int, P> realPositions, int which) {
     int NSq = g.size();
     int N = sqrt(NSq);
-    unordered_map<int, pair<int,int>> positions;
+    unordered_map<int, P> positions;
     vector<int> frontier;
 
     for (auto& [k, v] : g) {
         if (v.size() == 2) {
             frontier.push_back(k);
-            positions[k] = {0, 0};
+            positions[k] = P{0, 0};
             break;
         }
     }
@@ -67,7 +90,7 @@ ll part2(const Graph& g, int which) {
             if (positions.contains(neigh)) continue;
             if (g.at(neigh).size() <= 3) {
                 frontier.push_back(neigh);
-                positions[neigh] = {0, i};
+                positions[neigh] = P{0, i};
                 break;
             }
         }
@@ -79,23 +102,29 @@ ll part2(const Graph& g, int which) {
             int prev = frontier[j];
             for (auto neigh : g.at(prev)) {
                 if (positions.count(neigh)) continue;
-                positions[neigh] = {i, j};
+                positions[neigh] = P{i, j};
                 frontier[j] = neigh;
                 break;
             }
         }
     }
 
-    // now that we have all the positions...
-    for (auto [k,v] : positions) {
-        if (k == 1 || k == 2 || k == 3 || k == which) {
-            cout << k << ' ' << v.first << "/" << v.second << endl;
+    for (bool sym : {false, true}) {
+        for (int i=0; i<4; i++) {
+
+            P p1 = rotated(sym, positions[1], i);
+            P p2 = rotated(sym, positions[2], i);
+            P p3 = rotated(sym, positions[3], i);
+
+            P d = {realPositions[1]- p1};
+            if (p2 + d != realPositions[2]) continue;
+            if (p3 + d != realPositions[3]) continue;
+
+            P p = rotated(sym, positions[which], i);
+            return p+d;
         }
     }
-
-    // TODO dodac dopasowanie, wyszlo przypadkiem dobrze bez rotacji
-
-    return 0;
+    return P{0,0};
 }
 
 int main() {
@@ -113,5 +142,11 @@ int main() {
     }
 
     cout << part1(g) << '\n';
-    cout << part2(g) << '\n';
+    unordered_map<int, P> positions;
+
+    positions.insert({1, {47,30}});
+    positions.insert({2, {29,59}});
+    positions.insert({3, {56,35}});
+    P result = part2(g, positions, 2026);
+    cout << result.x << "," << result.y << '\n';
 }
