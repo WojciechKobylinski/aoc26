@@ -12,6 +12,12 @@ struct Pt {
     Pt operator+(const Pt& rhs) const {
         return Pt{x + rhs.x, y + rhs.y};
     }
+    Pt operator-(const Pt& rhs) const {
+        return Pt{x - rhs.x, y - rhs.y};
+    }
+    Pt operator/(const int by) const {
+        return Pt{x/by, y/by};
+    }
 };
 
 Pt calculate(string key, const Input& input, unordered_map<string, Pt>& memo) {
@@ -32,7 +38,16 @@ Pt calculate(string key, const Input& input, unordered_map<string, Pt>& memo) {
         ss >> A >> sep >> B;
         Pt a = calculate(A, input, memo);
         Pt b = calculate(B, input, memo);
-        Pt res = Pt{(a.x+b.x)/2, (a.y + b.y)/2};
+        Pt res = (a + b) / 2;
+        memo[key] = res;
+        return res;
+    } else if (s.starts_with("after ")) {
+        istringstream ss(s.substr(6));
+        string A, B;
+        ss >> A >> B;
+        Pt a = calculate(A, input, memo);
+        Pt b = calculate(B, input, memo);
+        Pt res = b + b - a;
         memo[key] = res;
         return res;
     } else {
@@ -54,8 +69,55 @@ Pt part1(const Input& input) {
     return calculate("SHOVEL", input, memo);
 }
 
-ll part2(const Input& input) {
-    return 0;
+Pt part2(const Input& input) {
+    unordered_map<string, Pt> memo;
+
+    while (!memo.contains("X")) {
+
+        size_t before = memo.size();
+
+        for (const auto& [k, v] : input) {
+            if (v.starts_with("at ")) {
+                istringstream ss(v.substr(3));
+                Pt p;
+                char comma;
+                ss >> p.x >> comma >> p.y;
+                memo[k] = p;
+            } else if (v.starts_with("between ")) {
+                istringstream ss(v.substr(8));
+                string A, B, sep;
+                ss >> A >> sep >> B;
+                if (memo.contains(A) && memo.contains(B)) {
+                    memo.try_emplace(k, (memo[A] + memo[B])/2);
+                } else if (memo.contains(k) && memo.contains(A)) {
+                    memo[B] = memo[k] + (memo[k]-memo[A]);
+                } else if (memo.contains(k) && memo.contains(B)) {
+                    memo[A] = memo[k] + (memo[k]-memo[B]);
+                }
+            } else {
+                istringstream ss(v);
+                Pt p;
+                char comma;
+                string from, A;
+                ss >> p.x >> comma >> p.y >> from >> A;
+                if (memo.contains(A)) {
+                    memo.try_emplace(k, memo[A]+p);
+                } else if (memo.contains(k)) {
+                    memo[A] = memo[k]-p;
+                }
+            }
+        }
+
+
+
+        cerr << "Known points: " << memo.size()
+             << " (+" << memo.size() - before << ")\n";
+
+        if (memo.size() == before) {
+            throw runtime_error("No progress");
+        }
+    }
+    return memo.at("X");
 }
 
 int main() {
@@ -71,6 +133,7 @@ int main() {
     }
 
     Pt p1 = part1(input);
-    cout << p1.x << "," << p1.y << '\n';
-    cout << part2(input) << '\n';
+    cout << p1.x << ',' << p1.y << '\n';
+    Pt p2 = part2(input);
+    cout << p2.x << ',' << p2.y << '\n';
 }
