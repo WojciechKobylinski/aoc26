@@ -3,12 +3,12 @@
 #include <vector>
 using namespace std;
 
+using ll = long long;
+
 struct Input {
     string seed;
-    int start, length;
+    ll start, length;
 };
-
-using ll = long long;
 
 string part1(const Input& input) {
     string ALL = input.seed;
@@ -26,9 +26,27 @@ string part1(const Input& input) {
     return ALL.substr(input.start-1, input.length);
 }
 
+char decode (ll i, const string& seed) {
+    if (i <= seed.length()) {
+        return seed[i-1];
+    }
+
+    // solving len(step) = len(seed) + step*(step+1)/2
+    ll step = ceil((sqrt(1 + 8*(i - seed.length())) - 1) / 2);
+
+    ll next = 2*step + seed.length() + step*(step-1)/2 - i;
+
+    return decode(next, seed);
+}
+
 string part2(const Input& input) {
-    // input.start += 100000000000000
-    return "hmm";
+    ll start = input.start + 100000000000000LL;
+
+    string result = "";
+    for (ll i = start; i < start + input.length; i++) {
+        result.push_back(decode(i, input.seed));
+    }
+    return result;
 }
 
 int main() {
